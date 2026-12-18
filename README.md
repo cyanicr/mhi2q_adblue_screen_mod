@@ -67,10 +67,11 @@ Shows the stock AdBlue screen in the MMI of an Audi with the MIB2 High head unit
 2. Copy the four files from its `mod` folder **into** the `mod` folder of your M.I.B. SD card: `command.sh`, `custom.sh`, `adblue_values.jar` and `adblue_values_cn.jar`. The installer picks the jar for your firmware.
    - Add them to the folder. Do not replace the folder: M.I.B. keeps its own files there.
    - If another mod left its own `command.sh` and `custom.sh` there, these overwrite them. Keep a copy.
-3. Put the card in the car, ignition on/engine running.
-4. Open the green menu → M.I.B. → Advanced Settings → **Run individual script** (newer M.I.B.: **Run Custom Script**).
-5. The script reports what it does. If everything succeeded, the unit reboots by itself after 5 seconds. If anything failed, it stops with `ERROR`, changes nothing further and does not reboot.
-6. After the reboot open Car → Service & checks → Clean Diesel (AdBlue), engine running.
+3. Insert the SD card into the **SD card 1** slot, ignition on/engine running.
+4. Press and hold **NAV/MAP** and **MEDIA** together until the green engineering menu (GEM) opens. These are the buttons on the tested A4 B9; other models may use a different pair.
+5. In the green menu go to M.I.B. → Advanced Settings → **Run individual script** (newer M.I.B.: **Run Custom Script**).
+6. The script reports what it does. If everything succeeded, the unit reboots by itself after 5 seconds. If anything failed, it stops with `ERROR`, changes nothing further and does not reboot.
+7. After the reboot open Car → Service & checks → Clean Diesel (AdBlue), engine running.
 
 > [!TIP]
 > The script writes what it did to `mod/adblue-coding.log` on the card, and saves the original coding to `mod/adblue-original.txt`. Keep that file.
@@ -79,7 +80,7 @@ Shows the stock AdBlue screen in the MMI of an Audi with the MIB2 High head unit
 
 1. Download `uninstall-<version>.zip` from the same [release](../../releases) and unpack it.
 2. Copy the two files from its `mod` folder into the `mod` folder of the card, over the install ones: `command.sh` and `custom.sh`. Leave `adblue-original.txt` where it is.
-3. Run the script, as in step 4 above.
+3. Insert the card into the **SD card 1** slot, open the green menu with **NAV/MAP** + **MEDIA** and run the script, as in steps 3 to 5 above.
 
 It removes the added file from the unit, sets the AdBlue byte of the coding back to its value in `adblue-original.txt`, and reboots. Nothing else in the coding is touched. Uninstall works on any firmware.
 
