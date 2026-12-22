@@ -1,6 +1,6 @@
 #!/bin/sh
 # Packs the two release zips into dist/:
-#   install-<version>.zip      the installer, the jar, rescue notes
+#   install-<version>.zip      the installer, the jars, rescue notes
 #   uninstall-<version>.zip    the same script with MODE set to off, no jar
 #   rescue-<version>.zip       for a unit that no longer starts
 # usage: ./release.sh <version>        e.g. ./release.sh v1.0.0

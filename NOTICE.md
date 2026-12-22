@@ -15,7 +15,7 @@ project license does not relicense them.
 | Path | Owner and terms |
 | --- | --- |
 | `src/de/audi/` | A decompiled class of the stock HMI software of the MU1329 firmware (Audi and its suppliers), with one line changed. The stock part remains the owners'; the project license covers only the change. |
-| `sd/mod/adblue_values.jar`, `sd/mod/adblue_values_cn.jar` | That class, compiled for the EU/US and the Chinese firmware. Same owners and terms as `src/de/audi/`. |
+| `sd/mod/adblue_values.jar`, `sd/mod/adblue_values_cn.jar`, `sd/mod/adblue_values_mhi2.jar` | That class, compiled for the EU/US MHI2Q, the Chinese MHI2Q and the MHI2 (MU1438) firmware. Same owners and terms as `src/de/audi/`. |
 | `sd/mod/command.sh`, and in `sd/mod/custom.sh` the functions `e2p_bytes` and `read_train` and the lines that find the script folder | Taken from the installer of [mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi), Copyright (c) 2026 LuKa (@LuKa_dev), GPL-3.0-or-later. |
 
 Not in this repository, and needed to build or install:

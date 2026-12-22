@@ -7,7 +7,7 @@ KSH=${1:-ksh}
 MOD=${2:-$(cd "$(dirname "$0")/.." && pwd)/sd/mod}
 R=$(mktemp -d)    # left behind for inspection
 mkdir -p "$R/bin" "$R/db" "$R/unitjars" "$R/sd/mod" "$R/sd/apps/sbin"
-cp "$MOD/custom.sh" "$MOD/adblue_values.jar" "$MOD/adblue_values_cn.jar" "$R/sd/mod/"
+cp "$MOD/custom.sh" "$MOD"/adblue_values*.jar "$R/sd/mod/"
 
 stub() { printf '#!/bin/sh\n%s\n' "$2" > "$1"; chmod +x "$1"; }
 stub "$R/bin/mount" 'exit 0'
@@ -29,6 +29,8 @@ CN_K1004='0x3A0 4D 48 49 32 51 5F 43 4E 5F 41 55 47 32 32 5F 4B 31 30 30 34 00 F
 CN_P1404='0x3A0 4D 48 49 32 51 5F 43 4E 5F 41 55 47 32 32 5F 50 31 34 30 34 00 FF FF FF FF'
 US_P5087='0x3A0 4D 48 49 32 51 5F 55 53 5F 41 55 47 32 32 5F 50 35 30 38 37 00 FF FF FF FF'
 CN_OTHER='0x3A0 4D 48 49 32 51 5F 43 4E 5F 41 55 47 32 32 5F 50 39 39 39 39 00 FF FF FF FF'
+MHI2_K3344='0x3A0 4D 48 49 32 5F 45 52 5F 41 55 47 32 32 5F 4B 33 33 34 34 00 FF FF FF FF FF'
+MHI2_OTHER='0x3A0 4D 48 49 32 5F 45 52 5F 41 55 47 32 32 5F 4B 39 39 39 39 00 FF FF FF FF FF'
 ER_OTHER='0x3A0 4D 48 49 32 51 5F 45 52 5F 41 55 47 32 32 5F 50 39 39 39 39 00 FF FF FF FF'
 J=$R/unitjars/adblue_values.jar
 X=$R/sd/mod
@@ -97,9 +99,9 @@ echo "byte 53 holds an unexpected value"
 reset; echo "${PRE}29$POST" > "$R/db/0_4098"; run
 ok "exit 1, nothing written, no jar, no reboot" '[ $RC = 1 ] && [ ! -f "$J" ] && [ "$(lines "$R/pc.calls")" = 0 ] && [ "$(lines "$R/reboot.calls")" = 0 ]'
 
-EU=$X/adblue_values.jar; CN=$X/adblue_values_cn.jar
-echo "the two jars differ"
-ok "differ" '! cmp -s "$EU" "$CN"'
+EU=$X/adblue_values.jar; CN=$X/adblue_values_cn.jar; M2=$X/adblue_values_mhi2.jar
+echo "the three jars differ"
+ok "differ" '! cmp -s "$EU" "$CN" && ! cmp -s "$EU" "$M2" && ! cmp -s "$CN" "$M2"'
 
 echo "test car firmware"
 reset; run
@@ -116,13 +118,25 @@ ok "the train is named" 'grep -q "firmware train: MHI2Q_CN_AUG22_K1004" "$R/out.
 reset; echo "$CN_P1404" > "$R/train"; run
 ok "P1404: CN jar, with a note" '[ $RC = 0 ] && cmp -s "$J" "$CN" && grep -q "NOTE:.*never ran" "$R/out.txt"'
 
-echo "unknown firmware"
+echo "MHI2 firmware MU1438 (checked, never run)"
+reset; echo "$MHI2_K3344" > "$R/train"; run
+ok "MHI2 jar, with a note" '[ $RC = 0 ] && cmp -s "$J" "$M2" && grep -q "NOTE:.*never ran" "$R/out.txt" && ! grep -q "WARNING:" "$R/out.txt"'
+ok "the train is named" 'grep -q "firmware train: MHI2_ER_AUG22_K3344$" "$R/out.txt"'
+
+echo "unknown MHI2Q firmware"
 reset; echo "$CN_OTHER" > "$R/train"; run
 ok "Chinese: CN jar, with a warning" '[ $RC = 0 ] && cmp -s "$J" "$CN" && grep -q "WARNING: unknown firmware" "$R/out.txt"'
 reset; echo "$ER_OTHER" > "$R/train"; run
 ok "other: default jar, with a warning" '[ $RC = 0 ] && cmp -s "$J" "$EU" && grep -q "WARNING: unknown firmware" "$R/out.txt"'
+
+echo "unsupported firmware"
+reset; echo "$MHI2_OTHER" > "$R/train"; run
+ok "other MHI2: install refused, unit untouched" '[ $RC = 1 ] && untouched && grep -q "ERROR: this firmware is not supported" "$R/out.txt"'
 reset; : > "$R/train"; run
-ok "unreadable: default jar, with a warning" '[ $RC = 0 ] && cmp -s "$J" "$EU" && grep -q "WARNING: unknown firmware" "$R/out.txt"'
+ok "unreadable: install refused, unit untouched" '[ $RC = 1 ] && untouched'
+ok "no original saved" '[ ! -f "$X/adblue-original.txt" ]'
+reset; run; echo "$MHI2_OTHER" > "$R/train"; run off
+ok "undo still works there" '[ $RC = 0 ] && [ "$(db)" = $M ] && [ ! -f "$J" ]'
 
 echo "the unit holds the other jar"
 reset; cp "$CN" "$J"; run
@@ -130,6 +144,10 @@ ok "replaced by the right one, one reboot" '[ $RC = 0 ] && cmp -s "$J" "$EU" && 
 
 echo "CN jar missing on the card"
 reset; echo "$CN_K1004" > "$R/train"; mv "$CN" "$R/jar.aside"; run; mv "$R/jar.aside" "$CN"
+ok "install refused, unit untouched" '[ $RC = 1 ] && untouched'
+
+echo "MHI2 jar missing on the card"
+reset; echo "$MHI2_K3344" > "$R/train"; mv "$M2" "$R/jar.aside"; run; mv "$R/jar.aside" "$M2"
 ok "install refused, unit untouched" '[ $RC = 1 ] && untouched'
 
 echo "jar missing on the card"

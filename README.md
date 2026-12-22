@@ -1,6 +1,6 @@
 # Audi Activate AdBlue screen M.I.B mod (MIB2 High)
 
-Shows the stock AdBlue screen in the MMI of an Audi with the MIB2 High head unit (MHI2Q): **Car → Service & checks → Clean Diesel (AdBlue)**, with the values the car reports.
+Shows the stock AdBlue screen in the MMI of an Audi with the MIB2 High head unit (MHI2Q, and one MHI2 firmware): **Car → Service & checks → Clean Diesel (AdBlue)**, with the values the car reports.
 
 > [!WARNING]
 > **This mod is free, and always will be.** If someone charged you for it, you were scammed. It is shared at no cost so that anyone can enable the screen on their own car.
@@ -44,14 +44,16 @@ Shows the stock AdBlue screen in the MMI of an Audi with the MIB2 High head unit
 | US MU1316 | `MHI2Q_US_AUG22_P5087` | 🟡 Built and checked, **never run on any car** |
 | CN MU1003 | `MHI2Q_CN_AUG22_K1004` | 🟡 Built and checked, **never run on any car** |
 | CN MU1404 | `MHI2Q_CN_AUG22_P1404` | 🟡 Built and checked, **never run on any car** |
-| anything else | | ❓ Unknown. The installer warns and tries anyway. |
+| EU MU1438 (MHI2, not Q) | `MHI2_ER_AUG22_K3344` | 🟡 Built and checked, **never run on any car** |
+| any other MHI2Q | | ❓ Unknown. The installer warns and tries anyway. |
+| anything else, or unreadable | | ⛔ The installer refuses and changes nothing. |
 
 "Built and checked" means only this: the added class was compared with the stock class of that firmware and differs in the one changed line. It says nothing about whether the car reports AdBlue data the same way, whether the screen then shows values, or whether the menu entry exists there.
 
 > [!WARNING]
-> The installer does not refuse any firmware. On an unknown one the MMI may not start after the reboot.
+> The installer does not refuse an MHI2Q firmware it does not know. On such a one the MMI may not start after the reboot.
 >
-> If it cannot read the firmware at all (the log says `firmware train: unreadable`), it uses `adblue_values.jar`, which is the wrong jar for a Chinese unit.
+> It refuses every train that is not MHI2Q, except the one MHI2 train in the table, and it refuses when it cannot read the firmware at all (the log says `firmware train: unreadable`). Nothing is changed then.
 >
 > Before you install on anything but the tested firmware, prepare the [rescue card](rescue/README.md) (`rescue-<version>.zip`), and read [CONTRIBUTING.md](CONTRIBUTING.md) if your firmware is not in the table.
 
@@ -64,7 +66,7 @@ Shows the stock AdBlue screen in the MMI of an Audi with the MIB2 High head unit
 ## 🚀 Install
 
 1. Download `install-<version>.zip` from the latest [release](../../releases) and unpack it.
-2. Copy the four files from its `mod` folder **into** the `mod` folder of your M.I.B. SD card: `command.sh`, `custom.sh`, `adblue_values.jar` and `adblue_values_cn.jar`. The installer picks the jar for your firmware.
+2. Copy the five files from its `mod` folder **into** the `mod` folder of your M.I.B. SD card: `command.sh`, `custom.sh`, `adblue_values.jar`, `adblue_values_cn.jar` and `adblue_values_mhi2.jar`. The installer picks the jar for your firmware.
    - Add them to the folder. Do not replace the folder: M.I.B. keeps its own files there.
    - If another mod left its own `command.sh` and `custom.sh` there, these overwrite them. Keep a copy.
 3. Insert the SD card into the **SD card 1** slot, ignition on/engine running.
@@ -99,7 +101,7 @@ Two things keep the screen away on these cars.
 1. **The menu entry is hidden.** The unit's coding has a list of Car menu functions (`Car_Function_Adaptations_Gen2`, 5F adaptation, stored as persistence `0:4098`). Byte 53 is AdBlue and is `00`. The script sets it to `05`, the value the oil level entry uses, by writing the whole dataset the way the factory's own coding scripts do.
 2. **The screen stays on "Initialising AdBlue level display…".** The car reports its AdBlue data with status 0, which the stock screen takes as "not ready", so it hides the values. `adblue_values.jar` holds that one screen class with one line changed: status 0 shows the values.
    - The unit loads every jar in `/mnt/app/eso/hmi/lsd/jars` before its own classes, so adding the file is enough and deleting it undoes it.
-   - `adblue_values_cn.jar` is the same for the Chinese firmware, where one imported class has another package name. On the unit both are called `adblue_values.jar`.
+   - `adblue_values_cn.jar` is the same for the Chinese firmware, where one imported class has another package name. `adblue_values_mhi2.jar` is the same for the MHI2 (not Q) firmware MU1438, built against its classes. On the unit each is called `adblue_values.jar`.
 
 The source of the class is in [src/](src/de/audi/app/car/core/service/AbstractAdBlueComponent.java); search for `case 0` in `getAdBlueState()`.
 
@@ -107,7 +109,7 @@ The source of the class is in [src/](src/de/audi/app/car/core/service/AbstractAd
 
 | Path | What |
 | --- | --- |
-| `sd/mod/` | What goes on the card: the installer (`custom.sh`), its forwarder for older M.I.B. (`command.sh`) and the two built jars |
+| `sd/mod/` | What goes on the card: the installer (`custom.sh`), its forwarder for older M.I.B. (`command.sh`) and the three built jars |
 | `src/` | Source of the one class in the jar |
 | `rescue/` | For a unit that no longer starts: what goes on the card (`sd/`) and how to use it |
 | `tests/run.sh` | Runs the installer against a stand-in for the unit |

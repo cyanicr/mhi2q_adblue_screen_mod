@@ -1,7 +1,7 @@
 #!/bin/sh
-# Audi AdBlue screen mod for MIB2 High (MHI2Q), installed with M.I.B. (More Incredible Bash):
+# Audi AdBlue screen mod for MIB2 High (MHI2Q, MHI2), installed with M.I.B. (More Incredible Bash):
 # GEM -> M.I.B. -> Advanced Settings -> "Run individual script" (or "Run Custom Script").
-# Copy this file, command.sh and the two jars into the mod folder of the M.I.B. SD card.
+# Copy this file, command.sh and the three jars into the mod folder of the M.I.B. SD card.
 #
 # Install does two things, then reboots the unit:
 #  1. Shows the stock entry Car -> Service & checks -> Clean Diesel (AdBlue). Stock hides
@@ -14,10 +14,12 @@
 #     level display" while the car reports status 0; the jar holds that one screen class,
 #     changed to show the received values anyway (source: src/ in the repository).
 #
-# The jar is one stock class, which differs between firmware families, so there are two:
-# adblue_values.jar (EU, US) and adblue_values_cn.jar (China). It ran on one car only
-# (MU1329). Install runs on any firmware and logs a warning on one that is not listed in
-# pick_jar below: there the MMI may not start (rescue zip).
+# The jar is one stock class, which differs between firmware families, so there are three:
+# adblue_values.jar (MHI2Q EU, US), adblue_values_cn.jar (MHI2Q China) and
+# adblue_values_mhi2.jar (MHI2, not Q: MU1438). It ran on one car only
+# (MU1329). Install runs on MHI2Q firmware, with a warning on a train that is not listed in
+# pick_jar below (there the MMI may not start: rescue zip), and on the one listed MHI2
+# train. It refuses every other train, and a train it cannot read. Uninstall runs anywhere.
 #
 # Uninstall: the uninstall package of a release holds this same script with MODE set to
 # off. Copied over this one and run, it removes the jar and sets byte 53 back to the value
@@ -56,14 +58,18 @@ CHANGED=
 #   car      ran on a car
 #   checked  the jar differs from that firmware's stock class in the one changed line
 #            only (CONTRIBUTING.md); it never ran on a car
-#   empty    neither: a guess by region
+#   empty    neither, but MHI2Q: a guess by region
+#   refuse   not MHI2Q and not listed, or unreadable: no jar is known to fit
 pick_jar() {
     SRC=$JAR; KNOWN=
     case $TRAIN in
         MHI2Q_ER_AUG22_P5092) KNOWN=car ;;        # MU1329
         MHI2Q_US_AUG22_P5087) KNOWN=checked ;;    # MU1316
         MHI2Q_CN_AUG22_K1004|MHI2Q_CN_AUG22_P1404) KNOWN=checked; SRC=adblue_values_cn.jar ;;    # MU1003, MU1404
-        *_CN_*) SRC=adblue_values_cn.jar ;;
+        MHI2_ER_AUG22_K3344) KNOWN=checked; SRC=adblue_values_mhi2.jar ;;    # MU1438
+        MHI2Q_CN_*) SRC=adblue_values_cn.jar ;;
+        MHI2Q_*) ;;
+        *) KNOWN=refuse ;;
     esac
 }
 
@@ -138,6 +144,7 @@ if [ $MODE = on ]; then
     pick_jar
     case $KNOWN in
         car) ;;
+        refuse) die "this firmware is not supported (only MHI2Q, and MHI2 MU1438 MHI2_ER_AUG22_K3344); nothing was changed" ;;
         checked) say "NOTE: $SRC was checked against the classes of this firmware, but never ran on a car with it. If the MMI does not start after the reboot, use the rescue zip of the release" ;;
         *) say "WARNING: unknown firmware, trying $SRC. If the MMI does not start after the reboot, use the rescue zip of the release" ;;
     esac
